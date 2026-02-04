@@ -1,36 +1,108 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ⚡ PromptArena
 
-## Getting Started
+**LeetCode for AI Prompting** — Compete to solve frontend coding challenges using the fewest tokens.
 
-First, run the development server:
+![Next.js](https://img.shields.io/badge/Next.js-14-black?logo=next.js)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-blue?logo=typescript)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind-3-38bdf8?logo=tailwindcss)
+![Prisma](https://img.shields.io/badge/Prisma-ORM-2D3748?logo=prisma)
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## 🎮 What is PromptArena?
+
+PromptArena is a competitive platform where developers solve frontend coding challenges by writing prompts to AI — but with a twist: **the fewer tokens you use, the higher you score**.
+
+### How it works:
+1. **Pick a Challenge** — Choose from Easy, Medium, and Hard frontend challenges
+2. **Prompt the AI** — Write concise prompts to generate React components
+3. **Compete & Rank** — Your code is tested automatically. Score = quality × efficiency
+
+### Scoring Formula:
+```
+score = (passRate × 1000) - (totalTokens × 0.1) + timeBonus
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## 🚀 Quick Start
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Prerequisites
+- Node.js 18+
+- PostgreSQL database
+- GitHub OAuth App (for authentication)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### Setup
 
-## Learn More
+1. **Clone and install:**
+```bash
+git clone https://github.com/YOUR_USERNAME/promptarena.git
+cd promptarena
+npm install
+```
 
-To learn more about Next.js, take a look at the following resources:
+2. **Configure environment:**
+```bash
+cp .env.example .env
+# Edit .env with your database URL and GitHub OAuth credentials
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+3. **Set up database:**
+```bash
+npx prisma generate
+npx prisma db push
+npm run db:seed
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+4. **Run dev server:**
+```bash
+npm run dev
+```
 
-## Deploy on Vercel
+Visit [http://localhost:3000](http://localhost:3000)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## 🏗️ Architecture
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Framework:** Next.js 14 (App Router)
+- **Language:** TypeScript
+- **Styling:** Tailwind CSS (dark theme)
+- **Database:** PostgreSQL + Prisma ORM
+- **Auth:** NextAuth.js (GitHub OAuth)
+- **AI:** Mock AI service (pluggable — swap in OpenAI/Anthropic)
+
+### Key Pages
+| Route | Description |
+|-------|-------------|
+| `/` | Landing page with hero, how it works, featured challenges |
+| `/challenges` | Challenge list with difficulty filters |
+| `/challenges/[slug]` | 3-panel workspace (prompt → code → preview) |
+| `/leaderboard` | Global and per-challenge rankings |
+| `/profile/[username]` | User stats and submission history |
+
+### API Routes
+| Endpoint | Method | Description |
+|----------|--------|-------------|
+| `/api/challenges` | GET | List all challenges |
+| `/api/challenges/[id]` | GET | Get challenge details |
+| `/api/challenges/[id]/submit` | POST | Submit prompt to AI |
+| `/api/challenges/[id]/validate` | POST | Run tests against code |
+| `/api/challenges/[id]/leaderboard` | GET | Get challenge leaderboard |
+
+## 🎯 Starter Challenges
+
+1. **Hello Component** (Easy) — Greeting card with styled border
+2. **Responsive Nav** (Medium) — Responsive navbar with hamburger menu
+3. **Todo App** (Hard) — Full CRUD todo with filtering
+
+## 📋 V2 Roadmap
+
+- [ ] Real AI integration (OpenAI / Anthropic API)
+- [ ] WebSocket-based real-time token streaming
+- [ ] Sandboxed code execution (Web Containers / iframes)
+- [ ] Multiplayer head-to-head mode
+- [ ] Challenge creation / community challenges
+- [ ] ELO rating system with matchmaking
+- [ ] Code diff viewer between submissions
+- [ ] Achievement badges and streaks
+- [ ] Team competitions
+- [ ] More challenge categories (CSS art, animations, data viz)
+
+## 📄 License
+
+MIT

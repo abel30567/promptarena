@@ -1,0 +1,124 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+enum Difficulty {
+  EASY
+  MEDIUM
+  HARD
+}
+
+enum SubmissionStatus {
+  PENDING
+  RUNNING
+  PASSED
+  FAILED
+}
+
+model User {
+  id               String             @id @default(cuid())
+  name             String?
+  username         String?            @unique
+  email            String?            @unique
+  emailVerified    DateTime?
+  image            String?
+  rating           Int                @default(1000)
+  createdAt        DateTime           @default(now())
+  accounts         Account[]
+  sessions         Session[]
+  submissions      Submission[]
+  leaderboardEntries LeaderboardEntry[]
+}
+
+model Challenge {
+  id          String             @id @default(cuid())
+  title       String
+  slug        String             @unique
+  description String             @db.Text
+  difficulty  Difficulty
+  starterCode String             @db.Text
+  testSuite   Json
+  timeLimit   Int                @default(600)
+  createdAt   DateTime           @default(now())
+  submissions Submission[]
+  leaderboard LeaderboardEntry[]
+}
+
+model Submission {
+  id            String           @id @default(cuid())
+  userId        String
+  challengeId   String
+  prompts       Json
+  generatedCode String?          @db.Text
+  totalTokens   Int              @default(0)
+  inputTokens   Int              @default(0)
+  outputTokens  Int              @default(0)
+  turns         Int              @default(0)
+  passRate      Float            @default(0)
+  score         Float            @default(0)
+  status        SubmissionStatus @default(PENDING)
+  timeTaken     Int              @default(0)
+  createdAt     DateTime         @default(now())
+  user          User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  challenge     Challenge        @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([challengeId])
+  @@index([score(sort: Desc)])
+}
+
+model LeaderboardEntry {
+  id          String    @id @default(cuid())
+  challengeId String
+  userId      String
+  rank        Int
+  score       Float
+  totalTokens Int
+  passRate    Float
+  createdAt   DateTime  @default(now())
+  challenge   Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([challengeId, userId])
+  @@index([challengeId, rank])
+}
